@@ -1,0 +1,16 @@
+[
+{
+  "modid": "crapclient",
+  "name": "Crap Client",
+  "description": "Exactly what it says on the tin, a crap client",
+  "version": "${version}",
+  "mcversion": "${mcversion}",
+  "url": "",
+  "updateUrl": "",
+  "authorList": ["MarcLmao"],
+  "credits": "MarcLmao",
+  "logoFile": "",
+  "screenshots": [],
+  "dependencies": []
+}
+]
