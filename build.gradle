@@ -91,27 +91,23 @@ dependencies {
 
 }
 
-// Production jar: load our coremod (which bootstraps Mixin) and force it to also
-// load as a normal mod so the @Mod class still runs.
+// Production jar: load Mixin through our LaunchWrapper tweaker. A tweaker (unlike
+// an FML coremod) does not stop FML from discovering the @Mod class.
 jar {
     manifest {
         attributes(
-            'FMLCorePlugin': 'com.crapclient.core.CrapCorePlugin',
-            'FMLCorePluginContainsFMLMod': 'true',
-            'ForceLoadAsMod': 'true',
-            'MixinConfigs': 'mixins.crapclient.json',
-            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
-            'TweakOrder': '0'
+            'TweakClass': 'com.crapclient.core.CrapMixinLoader',
+            'TweakOrder': '0',
+            'ForceLoadAsMod': 'true'
         )
     }
 }
 
-// Dev (runClient): the jar manifest isn't read, so load the coremod via a property
-// and add the Mixin tweaker so mixins apply in the development environment too.
+// Dev (runClient): the jar manifest isn't read, so add our Mixin tweaker as a
+// secondary --tweakClass. FML stays the primary tweaker.
 afterEvaluate {
     tasks.matching { it.name == 'runClient' }.all {
-        systemProperty 'fml.coreMods.load', 'com.crapclient.core.CrapCorePlugin'
-        systemProperty 'mixin.env', 'true'
+        args '--tweakClass', 'com.crapclient.core.CrapMixinLoader'
     }
 }
 
