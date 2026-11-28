@@ -34,9 +34,8 @@ public class CrapClient {
         ModuleManager.add(new KeepSprintModule());
         ModuleManager.add(new VelocityModule());
         ModuleManager.add(new AntiKnockbackModule());
-        ModuleManager.add(new AuraBlockerModule());
-        ModuleManager.add(new AutoArmorModule());
-        ModuleManager.add(new AutoPotionModule());
+        ModuleManager.add(new TriggerBotModule());
+        ModuleManager.add(new AutoWeaponModule());
         // Movement
         ModuleManager.add(new SprintModule());
         ModuleManager.add(new SpeedModule());
@@ -45,21 +44,52 @@ public class CrapClient {
         ModuleManager.add(new NoFallModule());
         ModuleManager.add(new AirJumpModule());
         ModuleManager.add(new NoClipModule());
-        ModuleManager.add(new AutoWalkModule());
-        // Player / World
-        ModuleManager.add(new AutoEatModule());
-        ModuleManager.add(new AutoRespawnModule());
+        ModuleManager.add(new StepModule());
+        ModuleManager.add(new LiquidWalkModule());
+        ModuleManager.add(new SpiderModule());
+        ModuleManager.add(new HighJumpModule());
+        ModuleManager.add(new NoWebModule());
+        ModuleManager.add(new SafeWalkModule());
+        ModuleManager.add(new StrafeModule());
+        // Player
+        ModuleManager.add(new AntiVoidModule());
+        ModuleManager.add(new TimerModule());
+        // World
         ModuleManager.add(new FastPlaceModule());
         ModuleManager.add(new ScaffoldModule());
+        // Utility
+        ModuleManager.add(new AutoArmorModule());
+        ModuleManager.add(new AutoPotionModule());
+        ModuleManager.add(new AutoEatModule());
+        ModuleManager.add(new AutoRespawnModule());
+        ModuleManager.add(new AutoWalkModule());
+        ModuleManager.add(new AutoToolModule());
+        ModuleManager.add(new ReplenishModule());
+        ModuleManager.add(new InventoryCleanerModule());
+        ModuleManager.add(new AntiAFKModule());
         // Render
         ModuleManager.add(new FullBrightModule());
         ModuleManager.add(new XRayModule());
+        ModuleManager.add(new ZoomModule());
+        ModuleManager.add(new NoFOVModule());
+        ModuleManager.add(new NoBobModule());
+        ModuleManager.add(new SmoothCameraModule());
+        ModuleManager.add(new AntiBlindModule());
+        ModuleManager.add(new CrosshairModule());
+        ModuleManager.add(new BlockOutlineModule());
+        ModuleManager.add(new BreadcrumbsModule());
+        ModuleManager.add(new ESPModule());
+        ModuleManager.add(new TracersModule());
+        ModuleManager.add(new ItemESPModule());
+        ModuleManager.add(new StorageESPModule());
         ModuleManager.add(new ArrayListModule());
         ModuleManager.add(new WatermarkModule());
         ModuleManager.add(new InfoHudModule());
         ModuleManager.add(new KeystrokesModule());
         // Misc / Client
         ModuleManager.add(new BetterChatModule());
+        ModuleManager.add(new NameProtectModule());
+        ModuleManager.add(new MacrosModule());
         ModuleManager.add(new PingSpoofModule());
         ModuleManager.add(new ThemeModule());
         ModuleManager.add(new ClickGuiModule());
@@ -72,6 +102,7 @@ public class CrapClient {
         CommandManager.init();
         MinecraftForge.EVENT_BUS.register(new BindCommandHandler());
         MinecraftForge.EVENT_BUS.register(new MultiplayerGuard());
+        MinecraftForge.EVENT_BUS.register(new RotationHandler());
         MinecraftForge.EVENT_BUS.register(this);
 
         ConfigStorage.loadAll();

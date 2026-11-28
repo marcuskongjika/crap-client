@@ -23,6 +23,11 @@ public class SpeedModule extends Module {
         setSingleplayerOnly(true);
     }
 
+    @Override
+    public String getSuffix() {
+        return multiplier.getValue() + "x";
+    }
+
     @SubscribeEvent
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (!isEnabled() || event.phase != TickEvent.Phase.START) return;

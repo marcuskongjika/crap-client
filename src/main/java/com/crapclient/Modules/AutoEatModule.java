@@ -15,7 +15,7 @@ public class AutoEatModule extends Module {
     private final NumberSetting hunger = addSetting(new NumberSetting("Hunger", 14, 1, 19, 1));
 
     public AutoEatModule() {
-        super("AutoEat", Category.PLAYER);
+        super("AutoEat", Category.UTILITY);
         setDescription("Eats automatically when hungry.");
         setSingleplayerOnly(true);
     }

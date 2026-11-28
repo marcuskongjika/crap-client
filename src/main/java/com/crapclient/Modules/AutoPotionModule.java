@@ -25,7 +25,7 @@ public class AutoPotionModule extends Module {
     private int cooldown = 0;
 
     public AutoPotionModule() {
-        super("AutoPotion", Category.COMBAT);
+        super("AutoPotion", Category.UTILITY);
         setDescription("Uses healing potions when health is low.");
         setSingleplayerOnly(true);
     }

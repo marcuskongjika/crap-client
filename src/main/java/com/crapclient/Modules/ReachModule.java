@@ -31,6 +31,11 @@ public class ReachModule extends Module {
         instance = this;
     }
 
+    @Override
+    public String getSuffix() {
+        return range.getValue() + "m";
+    }
+
     /** Re-targets {@code mc.objectMouseOver} if a farther entity is under the crosshair. */
     public static void extend() {
         if (instance != null && instance.isEnabled()) instance.retarget();

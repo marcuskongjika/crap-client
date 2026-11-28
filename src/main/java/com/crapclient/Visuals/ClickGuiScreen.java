@@ -301,8 +301,8 @@ public class ClickGuiScreen extends GuiScreen {
         boolean empty = search.isEmpty();
         Render2D.rect(x, y, x + w, y + SEARCH_H, 0xF01A1A22);
         Render2D.rect(x, y, x + w, y + 1, Theme.getAccent());
-        String shown = empty ? "§7Search modules…" : search;
-        Render2D.text("§7⚲ ", x + 5, y + 4, Theme.TEXT_DIM);
+        String shown = empty ? "§7Search modules..." : search;
+        Render2D.text("§7> ", x + 5, y + 4, Theme.TEXT_DIM);
         Render2D.text(shown, x + 15, y + 4, empty ? Theme.TEXT_DIM : Theme.TEXT);
         if (!empty && (System.currentTimeMillis() / 400) % 2 == 0) {
             int cx = x + 15 + Render2D.width(search) + 1;
@@ -315,7 +315,7 @@ public class ClickGuiScreen extends GuiScreen {
         Render2D.rect(e.x, e.y, e.x + e.w, e.y + e.h, hover ? 0xFF24242E : 0xFF1C1C24);
         Render2D.rect(e.x, e.y, e.x + e.w, e.y + 2, accent);
         Render2D.text(e.category.getDisplayName(), e.x + 6, e.y + 6, Theme.TEXT);
-        String sign = panelOpen.get(e.category) ? "–" : "+";
+        String sign = panelOpen.get(e.category) ? "-" : "+";
         Render2D.text(sign, e.x + e.w - 9, e.y + 6, Theme.TEXT_DIM);
     }
 
@@ -336,7 +336,7 @@ public class ClickGuiScreen extends GuiScreen {
                 if (locked) {
                     Render2D.text("SP", e.x + e.w - 6 - Render2D.width("SP"), e.y + 3, 0xFF5A5A66);
                 } else {
-                    String s = expanded.contains(m) ? "–" : "+";
+                    String s = expanded.contains(m) ? "-" : "+";
                     Render2D.text(s, e.x + e.w - 9, e.y + 3, 0xFF5A5A66);
                 }
                 break;
@@ -397,13 +397,12 @@ public class ClickGuiScreen extends GuiScreen {
     private void drawFooter(Elem hovered, int mx, int my) {
         String text;
         if (listeningBind != null) {
-            text = "Press a key for " + listeningBind.getName() + "  ·  Delete = none  ·  Esc = cancel";
+            text = "Press a key for " + listeningBind.getName() + "  -  Delete = none  -  Esc = cancel";
         } else if (hovered != null && hovered.module != null && hovered.kind == Kind.MODULE) {
             Module m = hovered.module;
             text = m.getDescription().isEmpty() ? m.getName() : m.getDescription();
-            if (m.isSingleplayerOnly()) text += "  §8(singleplayer only)";
         } else {
-            text = "§7Left-click toggle · Right-click settings · Ctrl+scroll zoom · type to search";
+            text = "§7Left-click toggle | Right-click settings | Ctrl+scroll zoom | type to search";
         }
         int w = Render2D.width(text);
         int x = (vWidth() - w) / 2, y = vHeight() - 13;
@@ -426,7 +425,7 @@ public class ClickGuiScreen extends GuiScreen {
     private String settingTip(Setting s) {
         if (s.getName().equals("Notify")) return "Chat message when toggled";
         if (s.getName().equals("Drawn")) return "Show in the on-screen list";
-        if (s instanceof ModeSetting) return "Click to cycle · right-click back";
+        if (s instanceof ModeSetting) return "Click to cycle | right-click back";
         if (s instanceof NumberSetting) return "Drag to adjust";
         return null;
     }

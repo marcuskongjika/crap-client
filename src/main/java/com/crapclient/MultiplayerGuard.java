@@ -28,7 +28,7 @@ public class MultiplayerGuard {
         for (Module m : ModuleManager.getModules()) {
             if (m.isSingleplayerOnly() && m.isEnabled()) {
                 m.setEnabled(false);
-                ChatUtil.info("§c" + m.getName() + " disabled — singleplayer only.");
+                ChatUtil.info("§c" + m.getName() + " disabled - singleplayer only.");
             }
         }
     }

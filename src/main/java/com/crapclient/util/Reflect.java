@@ -51,7 +51,7 @@ public final class Reflect {
                 "rightClickDelayTimer", "field_71467_ac");
     }
 
-    /** Game speed multiplier (1.0 = normal). Used by the Timer module. */
+    /** Game speed multiplier via Timer.timerSpeed (1.0 = normal). Used by the Timer module. */
     public static void setTimerSpeed(float speed) {
         Timer timer = ReflectionHelper.getPrivateValue(Minecraft.class, Minecraft.getMinecraft(),
                 "timer", "field_71428_T");

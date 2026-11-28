@@ -21,7 +21,7 @@ public class AutoArmorModule extends Module {
     private int cooldown = 0;
 
     public AutoArmorModule() {
-        super("AutoArmor", Category.COMBAT);
+        super("AutoArmor", Category.UTILITY);
         setDescription("Automatically equips your best armor.");
         setSingleplayerOnly(true);
     }

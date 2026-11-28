@@ -11,7 +11,7 @@ public class AutoWalkModule extends Module {
     private final Minecraft mc = Minecraft.getMinecraft();
 
     public AutoWalkModule() {
-        super("AutoWalk", Category.MOVEMENT);
+        super("AutoWalk", Category.UTILITY);
         setDescription("Automatically walks forward.");
     }
 

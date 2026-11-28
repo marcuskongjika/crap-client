@@ -22,6 +22,11 @@ public class FlightModule extends Module {
     }
 
     @Override
+    public String getSuffix() {
+        return speed.getValue() + "x";
+    }
+
+    @Override
     protected void onEnable() {
         LocalServer.setServerFlight(true);
     }

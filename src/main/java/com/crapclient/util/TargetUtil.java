@@ -25,23 +25,41 @@ public final class TargetUtil {
         return false;
     }
 
-    /**
-     * Closest valid target within {@code range} blocks and {@code fov} degrees of the
-     * crosshair (360 = anywhere). Only entities in line of sight.
-     */
+    /** In range, valid, within FOV and line of sight — used to decide whether to keep a locked target. */
+    public static boolean inReach(Entity e, double range, double fov, boolean players, boolean mobs, boolean animals) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (e == null || !isValid(e, players, mobs, animals)) return false;
+        if (mc.thePlayer.getDistanceToEntity(e) > range) return false;
+        if (fov < 360 && Math.abs(AimUtil.yawDelta(e)) > fov / 2) return false;
+        return mc.thePlayer.canEntityBeSeen(e);
+    }
+
     public static EntityLivingBase find(double range, double fov, boolean players, boolean mobs, boolean animals) {
+        return find(range, fov, players, mobs, animals, false);
+    }
+
+    /**
+     * Best valid target within {@code range} blocks and {@code fov} degrees of the
+     * crosshair (360 = anywhere), in line of sight. {@code preferLowHealth} picks the
+     * weakest reachable target instead of the closest.
+     */
+    public static EntityLivingBase find(double range, double fov, boolean players, boolean mobs,
+                                        boolean animals, boolean preferLowHealth) {
         Minecraft mc = Minecraft.getMinecraft();
         if (mc.thePlayer == null || mc.theWorld == null) return null;
         EntityLivingBase best = null;
-        double bestDist = Double.MAX_VALUE;
+        double bestScore = Double.MAX_VALUE;
         for (Entity e : mc.theWorld.loadedEntityList) {
             if (!isValid(e, players, mobs, animals)) continue;
             double d = mc.thePlayer.getDistanceToEntity(e);
-            if (d > range || d >= bestDist) continue;
+            if (d > range) continue;
             if (fov < 360 && Math.abs(AimUtil.yawDelta(e)) > fov / 2) continue;
             if (!mc.thePlayer.canEntityBeSeen(e)) continue;
-            best = (EntityLivingBase) e;
-            bestDist = d;
+            double score = preferLowHealth ? ((EntityLivingBase) e).getHealth() : d;
+            if (score < bestScore) {
+                bestScore = score;
+                best = (EntityLivingBase) e;
+            }
         }
         return best;
     }

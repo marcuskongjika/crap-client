@@ -11,7 +11,7 @@ public class AutoRespawnModule extends Module {
     private final Minecraft mc = Minecraft.getMinecraft();
 
     public AutoRespawnModule() {
-        super("AutoRespawn", Category.PLAYER);
+        super("AutoRespawn", Category.UTILITY);
         setDescription("Respawns instantly after death.");
     }
 
