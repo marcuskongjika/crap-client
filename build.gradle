@@ -7,12 +7,18 @@ buildscript {
             name = "forge"
             url = "http://files.minecraftforge.net/maven"
         }
+        maven {
+            name = "sponge"
+            url = "https://repo.spongepowered.org/repository/maven-public/"
+        }
     }
     dependencies {
         classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+        classpath 'org.spongepowered:mixingradle:0.6-SNAPSHOT'
     }
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'org.spongepowered.mixin'
 sourceCompatibility = 1.8
 targetCompatibility = 1.8
 
@@ -39,7 +45,29 @@ minecraft {
     // makeObfSourceJar = false // an Srg named sources jar is made by default. uncomment this to disable.
 }
 
+repositories {
+    maven {
+        name = "sponge"
+        url = "https://repo.spongepowered.org/repository/maven-public/"
+    }
+}
+
+// Mixin: generate the refmap so the reobfuscated (production) jar can remap
+// MCP member names to SRG at runtime. In the dev runClient this isn't needed.
+mixin {
+    add sourceSets.main, "mixins.crapclient.refmap.json"
+}
+
 dependencies {
+    compile('org.spongepowered:mixin:0.7.11-SNAPSHOT') {
+        // these already ship with Forge / the launcher
+        exclude module: 'launchwrapper'
+        exclude module: 'guava'
+        exclude module: 'gson'
+        exclude module: 'commons-io'
+        exclude module: 'log4j-core'
+    }
+
     // you may put jars on which you depend on in ./libs
     // or you may define them like so..
     //compile "some.group:artifact:version:classifier"
@@ -61,6 +89,30 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
 
+}
+
+// Production jar: load our coremod (which bootstraps Mixin) and force it to also
+// load as a normal mod so the @Mod class still runs.
+jar {
+    manifest {
+        attributes(
+            'FMLCorePlugin': 'com.crapclient.core.CrapCorePlugin',
+            'FMLCorePluginContainsFMLMod': 'true',
+            'ForceLoadAsMod': 'true',
+            'MixinConfigs': 'mixins.crapclient.json',
+            'TweakClass': 'org.spongepowered.asm.launch.MixinTweaker',
+            'TweakOrder': '0'
+        )
+    }
+}
+
+// Dev (runClient): the jar manifest isn't read, so load the coremod via a property
+// and add the Mixin tweaker so mixins apply in the development environment too.
+afterEvaluate {
+    tasks.matching { it.name == 'runClient' }.all {
+        systemProperty 'fml.coreMods.load', 'com.crapclient.core.CrapCorePlugin'
+        systemProperty 'mixin.env', 'true'
+    }
 }
 
 processResources
