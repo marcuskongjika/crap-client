@@ -1,91 +1,89 @@
 package com.crapclient.Modules;
 
+import com.crapclient.settings.NumberSetting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.entity.Entity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.util.Vec3;
+import net.minecraftforge.client.event.MouseEvent;
+import net.minecraftforge.fml.common.eventhandler.EventPriority;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
-import net.minecraftforge.fml.common.gameevent.TickEvent;
-import org.lwjgl.input.Mouse;
 
 import java.util.List;
 
+/**
+ * Extends attack reach. Instead of firing a second attack, it swaps vanilla's
+ * crosshair target for an entity further away just before vanilla handles the
+ * click, so exactly one attack happens. Singleplayer only (the integrated server
+ * accepts hits up to 6 blocks).
+ */
 public class ReachModule extends Module {
-    private final Minecraft mc = Minecraft.getMinecraft();
 
-    /** Have we already processed the current LMB hold? Used to detect “just pressed.” */
-    private boolean wasClicking = false;
+    private static ReachModule instance;
+    private final Minecraft mc = Minecraft.getMinecraft();
+    private final NumberSetting range = addSetting(new NumberSetting("Range", 4.5, 3.0, 6.0, 0.1));
 
     public ReachModule() {
-        super("Reach");
-        // Optionally bind this module to a key here, e.g.:
-        // setKeyBind(org.lwjgl.input.Keyboard.KEY_R);
+        super("Reach", Category.COMBAT);
+        setDescription("Hit entities from further away.");
+        setSingleplayerOnly(true);
+        instance = this;
     }
 
-    @SubscribeEvent
-    public void onClientTick(TickEvent.ClientTickEvent event) {
-        // Only run after vanilla movement/input has been processed:
-        if (event.phase != TickEvent.Phase.END) return;
-        if (!isEnabled()) return;
-        if (mc.thePlayer == null || mc.theWorld == null) return;
-        if (mc.currentScreen != null) return; // skip when a GUI is open
+    /** Re-targets {@code mc.objectMouseOver} if a farther entity is under the crosshair. */
+    public static void extend() {
+        if (instance != null && instance.isEnabled()) instance.retarget();
+    }
 
-        boolean isClickingNow = Mouse.isButtonDown(0);
+    // HIGH so this runs before Criticals looks at objectMouseOver.
+    @SubscribeEvent(priority = EventPriority.HIGH)
+    public void onMouse(MouseEvent event) {
+        if (!isEnabled() || event.button != 0 || !event.buttonstate) return;
+        if (mc.thePlayer == null || mc.theWorld == null || mc.currentScreen != null) return;
+        retarget();
+    }
 
-        // Detect the edge: “just pressed” this tick
-        if (isClickingNow && !wasClicking) {
-            // Perform a custom reach attack
-            attackWithExtendedReach(5.0D);
+    private void retarget() {
+        MovingObjectPosition current = mc.objectMouseOver;
+        if (current != null && current.typeOfHit == MovingObjectPosition.MovingObjectType.ENTITY) return;
+
+        double reach = range.getValue();
+        Vec3 eye = mc.thePlayer.getPositionEyes(1.0F);
+        Vec3 look = mc.thePlayer.getLook(1.0F);
+        Vec3 end = eye.addVector(look.xCoord * reach, look.yCoord * reach, look.zCoord * reach);
+
+        // never hit through a block the crosshair is already on
+        double maxDist = reach;
+        if (current != null && current.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK) {
+            maxDist = Math.min(maxDist, eye.distanceTo(current.hitVec));
         }
 
-        wasClicking = isClickingNow;
-    }
-
-    /**
-     * Raytrace out to `reachDist` blocks and attack the closest entity under your crosshair.
-     */
-    private void attackWithExtendedReach(double reachDist) {
-        Vec3 eyePos = mc.thePlayer.getPositionEyes(1.0F);
-        Vec3 lookVec = mc.thePlayer.getLook(1.0F);
-        Vec3 reachVec = eyePos.addVector(
-                lookVec.xCoord * reachDist,
-                lookVec.yCoord * reachDist,
-                lookVec.zCoord * reachDist
-        );
-
-        // Build a bounding box extending from player to reachVec, plus a 1‐block margin
-        AxisAlignedBB searchBB = mc.thePlayer.getEntityBoundingBox()
-                .addCoord(lookVec.xCoord * reachDist, lookVec.yCoord * reachDist, lookVec.zCoord * reachDist)
+        AxisAlignedBB search = mc.thePlayer.getEntityBoundingBox()
+                .addCoord(look.xCoord * reach, look.yCoord * reach, look.zCoord * reach)
                 .expand(1.0D, 1.0D, 1.0D);
+        List<Entity> entities = mc.theWorld.getEntitiesWithinAABBExcludingEntity(mc.thePlayer, search);
 
-        List<Entity> entitiesInRange = mc.theWorld.getEntitiesWithinAABBExcludingEntity(mc.thePlayer, searchBB);
-
-        Entity closestEntity = null;
-        double nearestDistance = reachDist;
-
-        for (Entity ent : entitiesInRange) {
-            if (ent.canBeCollidedWith()) {
-                double borderSize = ent.getCollisionBorderSize();
-                AxisAlignedBB entBB = ent.getEntityBoundingBox().expand(borderSize, borderSize, borderSize);
-                MovingObjectPosition intercept = entBB.calculateIntercept(eyePos, reachVec);
-                if (intercept != null) {
-                    double hitDistance = eyePos.distanceTo(intercept.hitVec);
-                    if (hitDistance < nearestDistance) {
-                        nearestDistance = hitDistance;
-                        closestEntity = ent;
-                    }
-                }
+        Entity best = null;
+        Vec3 bestHit = null;
+        double bestDist = maxDist;
+        for (Entity ent : entities) {
+            if (!ent.canBeCollidedWith()) continue;
+            double border = ent.getCollisionBorderSize();
+            AxisAlignedBB bb = ent.getEntityBoundingBox().expand(border, border, border);
+            MovingObjectPosition hit = bb.calculateIntercept(eye, end);
+            if (hit == null) continue;
+            double d = eye.distanceTo(hit.hitVec);
+            if (d < bestDist) {
+                bestDist = d;
+                best = ent;
+                bestHit = hit.hitVec;
             }
         }
 
-        if (closestEntity != null) {
-            // Swing the item client‐side
-            mc.thePlayer.swingItem();
-            // Send the attack to the server
-            mc.playerController.attackEntity(mc.thePlayer, closestEntity);
-            // Force sprint to stay on
-            mc.thePlayer.setSprinting(true);
+        if (best != null) {
+            mc.objectMouseOver = new MovingObjectPosition(best, bestHit);
+            mc.pointedEntity = best;
         }
     }
 }

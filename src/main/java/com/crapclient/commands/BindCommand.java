@@ -1,10 +1,13 @@
 package com.crapclient.commands;
 
-import com.crapclient.Modules.ModuleManager;
+import com.crapclient.BindStorage;
 import com.crapclient.Modules.Module;
-import net.minecraft.client.Minecraft;
+import com.crapclient.Modules.ModuleManager;
+import com.crapclient.util.ChatUtil;
+import com.crapclient.util.KeyUtil;
 import org.lwjgl.input.Keyboard;
 
+/** .bind <module> <key|none> */
 public class BindCommand implements Command {
     @Override
     public String getName() {
@@ -12,28 +15,29 @@ public class BindCommand implements Command {
     }
 
     @Override
+    public String getUsage() {
+        return ".bind <module> <key|none>";
+    }
+
+    @Override
     public void execute(String[] args) {
         if (args.length != 2) {
-            Minecraft.getMinecraft().thePlayer.sendChatMessage("§cUsage: .bind <module> <key>");
+            ChatUtil.info("§cUsage: " + getUsage());
             return;
         }
-
-        String moduleName = args[0];
-        String keyName = args[1].toUpperCase();
-        int keyCode = Keyboard.getKeyIndex(keyName);
-
-        if (keyCode == Keyboard.KEY_NONE) {
-            Minecraft.getMinecraft().thePlayer.sendChatMessage("§cInvalid key: " + keyName);
-            return;
-        }
-
-        Module module = ModuleManager.getModuleByName(moduleName);
+        Module module = ModuleManager.getModuleByName(args[0]);
         if (module == null) {
-            Minecraft.getMinecraft().thePlayer.sendChatMessage("§cUnknown module: " + moduleName);
+            ChatUtil.info("§cUnknown module: " + args[0]);
             return;
         }
-
+        String keyName = args[1].toUpperCase();
+        int keyCode = keyName.equals("NONE") ? Keyboard.KEY_NONE : Keyboard.getKeyIndex(keyName);
+        if (keyCode == Keyboard.KEY_NONE && !keyName.equals("NONE")) {
+            ChatUtil.info("§cUnknown key: " + keyName);
+            return;
+        }
         module.setKeyBind(keyCode);
-        Minecraft.getMinecraft().thePlayer.sendChatMessage("§aBound " + moduleName + " to " + keyName);
+        BindStorage.save();
+        ChatUtil.info("§aBound §f" + module.getName() + " §ato §f" + KeyUtil.keyName(keyCode));
     }
 }

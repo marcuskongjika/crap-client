@@ -21,7 +21,7 @@ public class ArrayListRenderer {
 
         // Get all enabled modules, sorted by width descending (for clean right-align)
         List<Module> activeModules = ModuleManager.getModules().stream()
-                .filter(Module::isEnabled)
+                .filter(Module::isEnabled).filter(m -> !m.getName().equals("Watermark"))
                 .sorted(Comparator.comparingInt(m -> -mc.fontRendererObj.getStringWidth(m.getName())))
                 .collect(Collectors.toList());
 
@@ -29,7 +29,7 @@ public class ArrayListRenderer {
         for (Module module : activeModules) {
             String name = module.getName();
             int width = mc.fontRendererObj.getStringWidth(name);
-            int x = sr.getScaledWidth() - width - 2;
+            int x = sr.getScaledWidth() - width - 2; // right-aligned
 
             mc.fontRendererObj.drawStringWithShadow(name, x, y, 0xFFFFFF);
             y += mc.fontRendererObj.FONT_HEIGHT + 1;
