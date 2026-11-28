@@ -1,0 +1,14 @@
+{
+  "required": true,
+  "minVersion": "0.7",
+  "package": "com.crapclient.mixin",
+  "refmap": "mixins.crapclient.refmap.json",
+  "target": "@env(DEFAULT)",
+  "compatibilityLevel": "JAVA_8",
+  "client": [
+    "MixinEntityPlayerSP"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

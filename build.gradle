@@ -7,12 +7,18 @@ buildscript {
             name = "forge"
             url = "http://files.minecraftforge.net/maven"
         }
+        maven {
+            name = "sponge"
+            url = "https://repo.spongepowered.org/repository/maven-public/"
+        }
     }
     dependencies {
         classpath 'net.minecraftforge.gradle:ForgeGradle:2.1-SNAPSHOT'
+        classpath 'org.spongepowered:mixingradle:0.6-SNAPSHOT'
     }
 }
 apply plugin: 'net.minecraftforge.gradle.forge'
+apply plugin: 'org.spongepowered.mixin'
 sourceCompatibility = 1.8
 targetCompatibility = 1.8
 
@@ -39,7 +45,29 @@ minecraft {
     // makeObfSourceJar = false // an Srg named sources jar is made by default. uncomment this to disable.
 }
 
+repositories {
+    maven {
+        name = "sponge"
+        url = "https://repo.spongepowered.org/repository/maven-public/"
+    }
+}
+
+// Mixin: generate the refmap so the reobfuscated (production) jar can remap
+// MCP member names to SRG at runtime. In the dev runClient this isn't needed.
+mixin {
+    add sourceSets.main, "mixins.crapclient.refmap.json"
+}
+
 dependencies {
+    compile('org.spongepowered:mixin:0.7.11-SNAPSHOT') {
+        // these already ship with Forge / the launcher
+        exclude module: 'launchwrapper'
+        exclude module: 'guava'
+        exclude module: 'gson'
+        exclude module: 'commons-io'
+        exclude module: 'log4j-core'
+    }
+
     // you may put jars on which you depend on in ./libs
     // or you may define them like so..
     //compile "some.group:artifact:version:classifier"
@@ -61,6 +89,26 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
 
+}
+
+// Production jar: load Mixin through our LaunchWrapper tweaker. A tweaker (unlike
+// an FML coremod) does not stop FML from discovering the @Mod class.
+jar {
+    manifest {
+        attributes(
+            'TweakClass': 'com.crapclient.core.CrapMixinLoader',
+            'TweakOrder': '0',
+            'ForceLoadAsMod': 'true'
+        )
+    }
+}
+
+// Dev (runClient): the jar manifest isn't read, so add our Mixin tweaker as a
+// secondary --tweakClass. FML stays the primary tweaker.
+afterEvaluate {
+    tasks.matching { it.name == 'runClient' }.all {
+        args '--tweakClass', 'com.crapclient.core.CrapMixinLoader'
+    }
 }
 
 processResources

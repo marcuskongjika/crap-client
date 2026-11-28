@@ -45,6 +45,7 @@ public class CrapClient {
         ModuleManager.add(new AirJumpModule());
         ModuleManager.add(new NoClipModule());
         ModuleManager.add(new StepModule());
+        ModuleManager.add(new NoSlowModule());
         ModuleManager.add(new LiquidWalkModule());
         ModuleManager.add(new SpiderModule());
         ModuleManager.add(new HighJumpModule());
